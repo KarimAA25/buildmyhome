@@ -18,8 +18,8 @@ export function VersionSelector({ versions, selectedIndex, onSelect }: VersionSe
           onClick={() => onSelect(i)}
           className={
             i === selectedIndex
-              ? "rounded bg-neutral-900 px-3 py-1 text-sm text-white"
-              : "rounded border px-3 py-1 text-sm text-neutral-600"
+              ? "rounded-full bg-eden px-3.5 py-1 text-sm font-semibold text-ink-900 shadow-glow transition"
+              : "rounded-full border border-cream/15 px-3.5 py-1 text-sm text-cream/60 transition hover:-translate-y-0.5 hover:border-eden/60 hover:text-eden"
           }
         >
           V{v.versionNumber}

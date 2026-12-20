@@ -16,9 +16,9 @@ export function PromptInput({
         onChange={(e) => onChange(e.target.value.slice(0, MAX_PROMPT_LENGTH_UI))}
         placeholder="Describe the design you want..."
         rows={4}
-        className="rounded border p-2 text-sm"
+        className="field"
       />
-      <span className="text-right text-xs text-neutral-400">
+      <span className="text-right text-xs text-cream/40">
         {value.length}/{MAX_PROMPT_LENGTH_UI}
       </span>
     </div>

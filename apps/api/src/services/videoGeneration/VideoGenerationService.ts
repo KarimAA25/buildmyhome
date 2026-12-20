@@ -11,6 +11,8 @@ export interface TaskStatusResult {
   videoUrl?: string;
   // Only set when status is FAILED.
   error?: string;
+  // 0..1, only set when status is RUNNING (Runway reports it per task).
+  progress?: number;
 }
 
 // Submit+poll, not a single blocking call like ImageGenerationService.generate() —

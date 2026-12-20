@@ -15,9 +15,10 @@ export function QuoteBreakdown({ quote }: { quote: Quote }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       {quote.lineItems.length > 0 && (
-        <table className="w-full text-left">
+        <div className="-mx-1 overflow-x-auto px-1">
+        <table className="w-full min-w-[20rem] text-left text-xs sm:text-sm">
           <thead>
-            <tr className="text-xs text-neutral-400">
+            <tr className="text-xs text-cream/40">
               <th className="pb-1 font-normal">Item</th>
               <th className="pb-1 font-normal">Qty</th>
               <th className="pb-1 text-right font-normal">Unit Price</th>
@@ -26,7 +27,7 @@ export function QuoteBreakdown({ quote }: { quote: Quote }) {
           </thead>
           <tbody>
             {quote.lineItems.map((item, i) => (
-              <tr key={`${item.name}-${i}`} className="border-t align-top">
+              <tr key={`${item.name}-${i}`} className="border-t border-cream/10 align-top">
                 <td className="py-1">
                   {item.name}
                   {item.sourceUrl && (
@@ -34,32 +35,33 @@ export function QuoteBreakdown({ quote }: { quote: Quote }) {
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ml-1 text-xs text-neutral-400 underline"
+                      className="ml-1 text-xs text-cream/40 underline"
                     >
                       source
                     </a>
                   )}
                   {CONFIDENCE_LABEL[item.confidence] && (
-                    <span className="ml-1 text-xs text-neutral-400">({CONFIDENCE_LABEL[item.confidence]})</span>
+                    <span className="ml-1 text-xs text-cream/40">({CONFIDENCE_LABEL[item.confidence]})</span>
                   )}
                 </td>
                 <td className="py-1">
                   {item.quantity}
                   {item.unit ? ` ${item.unit}` : ""}
                 </td>
-                <td className="py-1 text-right font-mono">
+                <td className="whitespace-nowrap py-1 pl-2 text-right font-mono">
                   {item.unitPrice != null ? `$${item.unitPrice.toFixed(2)}` : "—"}
                 </td>
-                <td className="py-1 text-right font-mono">
+                <td className="whitespace-nowrap py-1 pl-2 text-right font-mono">
                   {item.lineTotal != null ? `$${item.lineTotal.toFixed(2)}` : "not priced"}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
-      <div className="flex justify-between border-t pt-2 font-mono font-semibold">
+      <div className="flex flex-wrap justify-between gap-x-4 border-t border-cream/10 pt-3 text-base text-eden font-mono font-semibold text-eden">
         <span>Total</span>
         <span>
           {totalLabel} {quote.currency}

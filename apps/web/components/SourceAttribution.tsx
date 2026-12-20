@@ -4,12 +4,12 @@ export function SourceAttribution({ sourceUrls }: { sourceUrls: string[] }) {
   if (sourceUrls.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-1 text-xs text-neutral-500">
+    <div className="flex flex-col gap-1 text-xs text-cream/55">
       <span>Designed using:</span>
       <ul className="flex flex-col gap-0.5">
         {sourceUrls.map((url) => (
           <li key={url}>
-            <a href={url} target="_blank" rel="noopener noreferrer" className="underline hover:text-neutral-800">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="underline hover:text-eden">
               {formatUrl(url)}
             </a>
           </li>

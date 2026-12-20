@@ -43,7 +43,7 @@ interface ResultPanelProps {
 // same results view for both, not a separate or reduced display.
 export function ResultPanel({ originalImage, result }: ResultPanelProps) {
   return (
-    <div className="flex flex-col gap-4 rounded border p-4">
+    <div className="flex flex-col gap-5 rounded-2xl border border-cream/10 bg-ink-900/60 p-5">
       <div>
         {/* No version number is ever shown for Astra — it's a continuous
             session, not a discrete, addressable version (Stage 3.5 §3).
@@ -57,23 +57,23 @@ export function ResultPanel({ originalImage, result }: ResultPanelProps) {
               : "Latest Version"}
         </h2>
         {result.changeRequest && (
-          <p className="text-xs text-neutral-400">Change requested: &quot;{result.changeRequest}&quot;</p>
+          <p className="text-xs text-cream/40">Change requested: &quot;{result.changeRequest}&quot;</p>
         )}
       </div>
 
       {result.mediaType === "video" ? (
         result.generationStatus === "COMPLETED" && result.generatedVideo ? (
           // eslint-disable-next-line jsx-a11y/media-has-caption
-          <video src={result.generatedVideo} controls className="w-full rounded border" />
+          <video src={result.generatedVideo} controls className="w-full media-frame" />
         ) : result.generationStatus === "FAILED" ? (
-          <p className="text-sm text-red-600">Video generation failed. Please try again.</p>
+          <p className="text-error">Video generation failed. Please try again.</p>
         ) : (
-          <p className="text-sm text-neutral-500">Rendering your video — this can take a few minutes…</p>
+          <p className="text-sm text-cream/55">Rendering your video — this can take a few minutes…</p>
         )
       ) : originalImage ? (
         <BeforeAfter before={originalImage} after={result.generatedImage} />
       ) : (
-        <img src={result.generatedImage} alt="Generated design" className="w-full rounded border" />
+        <img src={result.generatedImage} alt="Generated design" className="w-full media-frame" />
       )}
 
       <p className="text-sm">{result.designSpecification.summary}</p>
@@ -82,7 +82,7 @@ export function ResultPanel({ originalImage, result }: ResultPanelProps) {
         <QuoteBreakdown quote={result.quote} />
       ) : (
         result.mediaType === "astra" && (
-          <p className="text-sm text-neutral-500">This session hasn&apos;t finished yet — no quote has been generated.</p>
+          <p className="text-sm text-cream/55">This session hasn&apos;t finished yet — no quote has been generated.</p>
         )
       )}
 

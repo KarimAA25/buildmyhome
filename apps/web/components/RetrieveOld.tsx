@@ -51,37 +51,37 @@ export function RetrieveOld() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label className="text-sm">Email address</label>
+        <label className="field-label">Email address</label>
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="rounded border p-2 text-sm"
+          className="field"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm">Prompt number</label>
+        <label className="field-label">Prompt number</label>
         <input
           type="text"
           inputMode="numeric"
           value={promptNumber}
           onChange={(e) => setPromptNumber(e.target.value.replace(/\D/g, "").slice(0, 6))}
           placeholder="123456"
-          className="rounded border p-2 text-sm font-mono"
+          className="field font-mono tracking-widest"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm">Version number (optional — defaults to latest)</label>
+        <label className="field-label">Version number (optional — defaults to latest)</label>
         <input
           type="text"
           inputMode="numeric"
           value={versionNumber}
           onChange={(e) => setVersionNumber(e.target.value.replace(/\D/g, ""))}
           placeholder="latest"
-          className="rounded border p-2 text-sm font-mono"
+          className="field font-mono tracking-widest"
         />
       </div>
 
@@ -89,12 +89,12 @@ export function RetrieveOld() {
         type="button"
         onClick={handleRetrieve}
         disabled={!canRetrieve}
-        className="w-fit rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-40"
+        className="btn-primary"
       >
         Retrieve
       </button>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-error">{error}</p>}
 
       {result && result.mediaType === "image" && (
         <ResultPanel

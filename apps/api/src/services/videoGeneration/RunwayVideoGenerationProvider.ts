@@ -57,7 +57,7 @@ export class RunwayVideoGenerationProvider implements VideoGenerationService {
       case "THROTTLED":
         return { status: "PENDING" };
       case "RUNNING":
-        return { status: "RUNNING" };
+        return { status: "RUNNING", progress: task.progress };
     }
   }
 }

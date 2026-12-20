@@ -8,6 +8,7 @@ import { env } from "../config/env";
 import { services } from "../container";
 import { createDesign } from "../pipeline/createDesign";
 import { modifyDesign } from "../pipeline/modifyDesign";
+import { getVideoRenderProgress } from "../pipeline/videoRenderProgressRegistry";
 import { mapPipelineError } from "./mapPipelineError";
 import { startSSE } from "./sse";
 
@@ -191,7 +192,9 @@ export async function designRoutes(app: FastifyInstance) {
         const generatedVideo = await services.storage.getSignedUrl(found.version.generatedVideoPath, "video");
         return { ...base, generatedVideo };
       }
-      return base;
+      const renderProgress =
+        found.version.generationStatus === "PROCESSING" ? getVideoRenderProgress(found.version.id) : undefined;
+      return renderProgress ? { ...base, renderProgress } : base;
     }
 
     // Astra: always the latest state, regardless of any requested version

@@ -89,8 +89,8 @@ export function ImageUploader({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-2">
-        <label className="cursor-pointer rounded bg-neutral-800 px-3 py-2 text-sm text-white">
+      <div className="flex flex-wrap gap-2">
+        <label className="btn-primary cursor-pointer">
           Upload Photo
           <input
             type="file"
@@ -100,11 +100,11 @@ export function ImageUploader({
           />
         </label>
         {!cameraActive ? (
-          <button type="button" onClick={() => startCamera()} className="rounded border px-3 py-2 text-sm">
+          <button type="button" onClick={() => startCamera()} className="btn-ghost">
             Use Camera
           </button>
         ) : (
-          <button type="button" onClick={stopCamera} className="rounded border px-3 py-2 text-sm">
+          <button type="button" onClick={stopCamera} className="btn-ghost">
             Cancel Camera
           </button>
         )}
@@ -112,7 +112,7 @@ export function ImageUploader({
           <select
             value={selectedDeviceId ?? ""}
             onChange={handleDeviceChange}
-            className="rounded border px-2 py-2 text-sm"
+            className="field w-auto"
           >
             {videoDevices.map((device, i) => (
               <option key={device.deviceId} value={device.deviceId}>
@@ -123,25 +123,25 @@ export function ImageUploader({
         )}
       </div>
 
-      {cameraError && <p className="text-sm text-red-600">{cameraError}</p>}
+      {cameraError && <p className="text-error">{cameraError}</p>}
 
       {/* Always mounted (never conditionally rendered) so videoRef.current is
           available the moment startCamera() needs to attach the stream —
           conditionally rendering this on cameraActive meant the stream was
           being attached to a ref that didn't exist yet. */}
       <div className={cameraActive ? "flex flex-col gap-2" : "hidden"}>
-        <video ref={videoRef} className="max-w-sm rounded" muted playsInline />
+        <video ref={videoRef} className="max-w-sm rounded-xl" muted playsInline />
         <button
           type="button"
           onClick={capturePhoto}
-          className="w-fit rounded bg-neutral-800 px-3 py-2 text-sm text-white"
+          className="btn-primary"
         >
           Capture Photo
         </button>
       </div>
 
       {image && !cameraActive && (
-        <img src={image} alt="Room preview" className="max-w-sm rounded border" />
+        <img src={image} alt="Room preview" className="max-w-sm media-frame" />
       )}
     </div>
   );

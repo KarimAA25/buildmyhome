@@ -8,14 +8,17 @@ import {
   type GenerationStatus,
   type ProgressState,
   type Quote,
+  type VideoRenderProgress,
 } from "@buildmyhome/shared";
 import { VideoUploader } from "@/components/VideoUploader";
 import { PromptInput } from "@/components/PromptInput";
 import { ResultPanel } from "@/components/ResultPanel";
-import { ProgressIndicator } from "@/components/ProgressIndicator";
+import { ProgressTracker } from "@/components/ProgressTracker";
 import { VersionSelector } from "@/components/VersionSelector";
 import { parseSSEStream } from "@/lib/sseClient";
+import { VIDEO_CREATE_STEPS, VIDEO_MODIFY_STEPS } from "@/lib/progressPlans";
 import { lookupDesignAction } from "@/app/actions";
+import { usePromptNumber } from "@/lib/usePromptNumber";
 
 type VideoDesignVersion = {
   versionNumber: number;
@@ -40,12 +43,8 @@ type ErrorEventData = {
 const POLL_INTERVAL_MS = 5_000;
 const POLL_TIMEOUT_MS = 600_000;
 
-function generatePromptNumber(): string {
-  return String(Math.floor(100_000 + Math.random() * 900_000));
-}
-
 export function GenerateVideo() {
-  const [promptNumber, setPromptNumber] = useState(generatePromptNumber);
+  const [promptNumber, setPromptNumber] = usePromptNumber();
   const [promptNumberNote, setPromptNumberNote] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [designId, setDesignId] = useState<string | null>(null);
@@ -58,13 +57,47 @@ export function GenerateVideo() {
   const [error, setError] = useState<string | null>(null);
   const [versionLimit, setVersionLimit] = useState<{ max: number; current: number } | null>(null);
   const [pollTimedOut, setPollTimedOut] = useState(false);
+  const [flow, setFlow] = useState<"create" | "modify">("create");
+  // Runway's live render stage/percentage, from the lookup poll. Null before
+  // the first poll lands, or if the API restarted and lost it (in which case
+  // `renderPolled` lets the tracker assume the render is under way).
+  const [renderProgress, setRenderProgress] = useState<VideoRenderProgress | null>(null);
+  const [renderPolled, setRenderPolled] = useState(false);
 
   const isGenerating = progressState !== null;
   const currentVersion = versions.at(-1) ?? null;
   const viewedVersion = versions[viewedVersionIndex] ?? currentVersion;
   const isViewingLatest = viewedVersion === currentVersion;
   const isProcessing = currentVersion?.generationStatus === "PROCESSING";
-  const canGenerate = Boolean(video) && prompt.trim().length > 0 && email.trim().includes("@") && !isGenerating;
+
+  // One tracker for the whole journey: SSE planning steps first, then the
+  // Runway render. SSE's COMPLETED means "about to hand off to Runway".
+  const trackerKey: string | null = progressState
+    ? progressState === "COMPLETED"
+      ? "SUBMITTING"
+      : progressState
+    : isProcessing && !pollTimedOut
+      ? (renderProgress?.stage ?? (renderPolled ? "RENDERING" : "SUBMITTING"))
+      : null;
+  const renderFraction = !progressState && renderProgress?.stage === "RENDERING" ? renderProgress.progress : null;
+  const trackerDetail = progressState
+    ? null
+    : renderFraction != null
+      ? `Runway reports ${Math.round(renderFraction * 100)}% rendered. You can leave this page — find the video later in Retrieve Old with your email and prompt number.`
+      : trackerKey === "QUEUED"
+        ? "Runway has queued the job — rendering starts as soon as a slot frees up. You can leave this page and find it later in Retrieve Old."
+        : "You can leave this page — find the video later in Retrieve Old with your email and prompt number.";
+  const progressTracker = trackerKey && (
+    <ProgressTracker
+      accent="video"
+      title={flow === "modify" ? "Re-shooting your video" : "Producing your video"}
+      steps={flow === "modify" ? VIDEO_MODIFY_STEPS : VIDEO_CREATE_STEPS}
+      currentKey={trackerKey}
+      stepFraction={renderFraction}
+      detail={trackerDetail}
+    />
+  );
+  const canGenerate = Boolean(video) && promptNumber !== "" && prompt.trim().length > 0 && email.trim().includes("@") && !isGenerating;
   const canModify =
     Boolean(currentVersion) &&
     currentVersion?.generationStatus === "COMPLETED" &&
@@ -85,6 +118,8 @@ export function GenerateVideo() {
     const versionNumber = currentVersion.versionNumber;
     const deadline = Date.now() + POLL_TIMEOUT_MS;
     setPollTimedOut(false);
+    setRenderProgress(null);
+    setRenderPolled(false);
 
     const interval = setInterval(async () => {
       if (Date.now() > deadline) {
@@ -103,10 +138,15 @@ export function GenerateVideo() {
       // the lookup response union has a third (astra) member without
       // generationStatus.
       const data = outcome.data;
-      if (data.generationStatus === "PROCESSING") return;
+      if (data.generationStatus === "PROCESSING") {
+        setRenderPolled(true);
+        setRenderProgress(data.renderProgress ?? null);
+        return;
+      }
 
       clearInterval(interval);
       pollingVersionRef.current = null;
+      setRenderProgress(null);
       setVersions((prev) =>
         prev.map((v) =>
           v.versionNumber === versionNumber
@@ -128,6 +168,7 @@ export function GenerateVideo() {
   async function handleGenerate() {
     if (!video) return;
     setError(null);
+    setFlow("create");
     setProgressState("ANALYZING");
     try {
       const response = await fetch("/api/design/create-stream", {
@@ -180,6 +221,7 @@ export function GenerateVideo() {
   async function handleModify() {
     if (!currentVersion || !designId) return;
     setError(null);
+    setFlow("modify");
     setProgressState("SEARCHING_PRODUCTS");
     try {
       const response = await fetch("/api/design/modify-stream", {
@@ -248,18 +290,18 @@ export function GenerateVideo() {
           <PromptInput value={prompt} onChange={setPrompt} />
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm">Email address</label>
+            <label className="field-label">Email address</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="rounded border p-2 text-sm"
+              className="field"
             />
           </div>
 
-          <p className="text-xs text-neutral-500">
-            Your prompt number: <span className="font-mono font-semibold">{promptNumber}</span>
+          <p className="text-xs text-cream/55">
+            Your prompt number: <span className="font-mono font-semibold text-eden">{promptNumber || "······"}</span>
             <br />
             Save this — you&apos;ll need it with your email to find this design again.
           </p>
@@ -268,18 +310,18 @@ export function GenerateVideo() {
             type="button"
             onClick={handleGenerate}
             disabled={!canGenerate}
-            className="w-fit rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-40"
+            className="btn-primary"
           >
             Generate Video
           </button>
-          {progressState && <ProgressIndicator state={progressState} />}
+          {progressTracker}
         </>
       ) : (
         <>
-          <p className="text-xs text-neutral-500">
-            Prompt number: <span className="font-mono font-semibold">{promptNumber}</span>
+          <p className="text-xs text-cream/55">
+            Prompt number: <span className="font-mono font-semibold text-eden">{promptNumber || "······"}</span>
           </p>
-          {promptNumberNote && <p className="text-xs text-amber-600">{promptNumberNote}</p>}
+          {promptNumberNote && <p className="text-note">{promptNumberNote}</p>}
 
           <VersionSelector versions={versions} selectedIndex={viewedVersionIndex} onSelect={setViewedVersionIndex} />
 
@@ -299,33 +341,33 @@ export function GenerateVideo() {
           )}
 
           {isProcessing && pollTimedOut && (
-            <p className="text-xs text-amber-600">
+            <p className="text-note">
               This is taking longer than expected — refresh or check back later via Retrieve Old.
             </p>
           )}
 
           {!isViewingLatest && (
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-cream/40">
               Viewing an earlier version — requesting a change applies to the latest one (V{currentVersion.versionNumber}).
             </p>
           )}
 
           {versionLimit ? (
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-cream/40">
               You&apos;ve reached the maximum of {versionLimit.max} versions for this design.
             </p>
           ) : isProcessing ? (
-            <p className="text-xs text-neutral-500">Rendering your video — you can request a change once it finishes.</p>
+            <p className="text-xs text-cream/55">Rendering your video — you can request a change once it finishes.</p>
           ) : (
             <PromptInput value={changeRequest} onChange={setChangeRequest} />
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {!versionLimit && (
               <button
                 type="button"
                 onClick={handleModify}
                 disabled={!canModify}
-                className="w-fit rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-40"
+                className="btn-primary"
               >
                 Request a Change
               </button>
@@ -334,16 +376,16 @@ export function GenerateVideo() {
               type="button"
               onClick={handleStartOver}
               disabled={isGenerating}
-              className="w-fit rounded border px-4 py-2 text-sm disabled:opacity-40"
+              className="btn-ghost"
             >
               Start Over
             </button>
           </div>
-          {progressState && <ProgressIndicator state={progressState} />}
+          {progressTracker}
         </>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-error">{error}</p>}
     </div>
   );
 }

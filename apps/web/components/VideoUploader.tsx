@@ -138,28 +138,28 @@ export function VideoUploader({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-2">
-        <label className="cursor-pointer rounded bg-neutral-800 px-3 py-2 text-sm text-white">
+      <div className="flex flex-wrap gap-2">
+        <label className="btn-primary cursor-pointer">
           Upload Video
           <input type="file" accept={ACCEPTED_TYPES.join(",")} className="hidden" onChange={handleFileChange} />
         </label>
         {!cameraActive ? (
-          <button type="button" onClick={startCamera} className="rounded border px-3 py-2 text-sm">
+          <button type="button" onClick={startCamera} className="btn-ghost">
             Use Camera
           </button>
         ) : (
-          <button type="button" onClick={stopCamera} disabled={recording} className="rounded border px-3 py-2 text-sm disabled:opacity-40">
+          <button type="button" onClick={stopCamera} disabled={recording} className="btn-ghost">
             Cancel Camera
           </button>
         )}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-error">{error}</p>}
 
       <div className={cameraActive ? "flex flex-col gap-2" : "hidden"}>
-        <video ref={videoRef} className="max-w-sm rounded" muted playsInline />
+        <video ref={videoRef} className="max-w-sm rounded-xl" muted playsInline />
         {!recording ? (
-          <button type="button" onClick={startRecording} className="w-fit rounded bg-neutral-800 px-3 py-2 text-sm text-white">
+          <button type="button" onClick={startRecording} className="btn-primary">
             Start Recording
           </button>
         ) : (
@@ -168,11 +168,11 @@ export function VideoUploader({
               type="button"
               onClick={stopRecording}
               disabled={!canStopRecording}
-              className="w-fit rounded bg-neutral-800 px-3 py-2 text-sm text-white disabled:opacity-40"
+              className="btn-primary"
             >
               Stop Recording
             </button>
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-cream/55">
               {elapsedSeconds.toFixed(1)}s / {MAX_VIDEO_DURATION_SECONDS_UI}s
             </span>
           </div>
@@ -181,7 +181,7 @@ export function VideoUploader({
 
       {video && !cameraActive && (
         // eslint-disable-next-line jsx-a11y/media-has-caption
-        <video src={video} controls className="max-w-sm rounded border" />
+        <video src={video} controls className="max-w-sm media-frame" />
       )}
     </div>
   );

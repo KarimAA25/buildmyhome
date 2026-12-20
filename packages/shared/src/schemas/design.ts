@@ -152,6 +152,18 @@ export const DesignLookupRequestSchema = z.object({
 });
 export type DesignLookupRequest = z.infer<typeof DesignLookupRequestSchema>;
 
+// Live progress of a detached video render — a transient UX hint held in
+// apps/api's memory, never persisted. `progress` (0..1) is Runway's own
+// figure and is only known while RENDERING.
+export const VideoRenderStageSchema = z.enum(["SUBMITTING", "QUEUED", "RENDERING", "SAVING"]);
+export type VideoRenderStage = z.infer<typeof VideoRenderStageSchema>;
+
+export const VideoRenderProgressSchema = z.object({
+  stage: VideoRenderStageSchema,
+  progress: z.number().min(0).max(1).nullable(),
+});
+export type VideoRenderProgress = z.infer<typeof VideoRenderProgressSchema>;
+
 const lookupResponseSharedFields = {
   designSpecification: DesignSpecificationSchema,
   quote: QuoteSchema,
@@ -172,6 +184,9 @@ export const DesignLookupResponseSchema = z.discriminatedUnion("mediaType", [
     // Absent while PROCESSING or FAILED — never a raw generation_error either;
     // that stays server-side only (see routes/design.ts).
     generatedVideo: SignedVideoUrlSchema.optional(),
+    // Present only while PROCESSING and only if this API process is the one
+    // running the render (absent after a restart).
+    renderProgress: VideoRenderProgressSchema.optional(),
   }),
   z.object({
     designSpecification: DesignSpecificationSchema,

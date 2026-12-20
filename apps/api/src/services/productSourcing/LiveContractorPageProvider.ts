@@ -6,6 +6,7 @@ import { env } from "../../config/env";
 import { supabase } from "../supabaseClient";
 import type { CatalogProduct } from "../catalog/CatalogService";
 import { fetchPageContent, type FetchedPage } from "./fetchPageContent";
+import { HostRateLimitedError } from "./hostRequestThrottle";
 import type { ProductSourcingContext, ProductSourcingService } from "./ProductSourcingService";
 
 const MAX_PRODUCTS_PER_PAGE = 20;
@@ -74,7 +75,8 @@ export class LiveContractorPageProvider implements ProductSourcingService {
       } else {
         // A single bad/unreachable page degrades gracefully — it just
         // contributes nothing — rather than failing the whole generation.
-        console.warn(`[LiveContractorPageProvider] failed to read ${pages[i].url}:`, result.reason);
+        const reason = result.reason instanceof HostRateLimitedError ? result.reason.message : result.reason;
+        console.warn(`[LiveContractorPageProvider] failed to read ${pages[i].url}:`, reason);
       }
     }
     return products;
